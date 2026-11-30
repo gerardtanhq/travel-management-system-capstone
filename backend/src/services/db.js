@@ -14,4 +14,30 @@ const setting = {
 
 const pool = mysql.createPool(setting);
 
+pool.withTransaction = async (operation) => {
+    const connection = await pool.promise().getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        const result = await operation(connection);
+
+        await connection.commit();
+
+        return result;
+    } catch (error) {
+        try {
+            await connection.rollback();
+        } catch (rollbackError) {
+            console.error("Rollback failed:", rollbackError);
+            connection.destroy();
+            throw error;
+        }
+
+        throw error;
+    } finally {
+        connection.release();
+    }
+};
+
 module.exports = pool;

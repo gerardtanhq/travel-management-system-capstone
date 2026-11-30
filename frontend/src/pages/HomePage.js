@@ -51,45 +51,53 @@ export default function HomePage() {
             .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
             .join(' ');
 
-    const handleAdd = async (newTravel) => {
-        const response = await fetch(
-            `${API_URL}/travel`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    title: toTitleCase(newTravel.title),
-                    description: newTravel.description,
-                    price: Number(newTravel.price),
-                    country: toTitleCase(newTravel.country),
-                    travelPeriod: newTravel.travelPeriod,
-                    imageURL: newTravel.imageURL,
-                }),
-            }
-        );
+    
+const handleAdd = async (newTravel) => {
+  let data;
 
-        const data = await response.json();
+  try {
+    const response = await fetch(`${API_URL}/travel`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        title: toTitleCase(newTravel.title),
+        description: newTravel.description,
+        price: Number(newTravel.price),
+        country: toTitleCase(newTravel.country),
+        travelPeriod: newTravel.travelPeriod,
+        imageURL: newTravel.imageURL,
+        itinerary: newTravel.itinerary || [],
+      }),
+    });
 
-        if (!response.ok) {
-            alert(data.message || 'Unable to add travel.');
-            return;
-        }
+    data = await response.json();
 
-        const travelToAdd = {
-            travelID: data.travelID,
-            title: toTitleCase(newTravel.title),
-            description: newTravel.description,
-            price: Number(newTravel.price),
-            country: toTitleCase(newTravel.country),
-            travelPeriod: newTravel.travelPeriod,
-            imageURL: newTravel.imageURL,
-        };
+    if (!response.ok) {
+      alert(data.message || "Unable to add travel.");
+      return false;
+    }
+  } catch (error) {
+    console.error("Error adding travel:", error);
+    alert("Unable to connect to the server. Please try again.");
+    return false;
+  }
 
-        dispatch(addTravel(travelToAdd));
-    };
+  const travelToAdd = {
+    travelID: data.travelID,
+    title: toTitleCase(newTravel.title),
+    description: newTravel.description,
+    price: Number(newTravel.price),
+    country: toTitleCase(newTravel.country),
+    travelPeriod: newTravel.travelPeriod,
+    imageURL: newTravel.imageURL,
+  };
+
+  dispatch(addTravel(travelToAdd));
+  return true;
+};
 
     const handleDelete = (travelID) => setDeletingTravelID(travelID);
 
@@ -167,40 +175,48 @@ export default function HomePage() {
     const handleEdit = (travel) => setEditingTravel(travel);
 
     const handleSaveEdit = async (updatedTravel) => {
+      try {
         const response = await fetch(
-            `${API_URL}/travel/${updatedTravel.travelID}`,
-            {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    title: toTitleCase(updatedTravel.title),
-                    description: updatedTravel.description,
-                    price: Number(updatedTravel.price),
-                    country: toTitleCase(updatedTravel.country),
-                    travelPeriod: updatedTravel.travelPeriod,
-                    imageURL: updatedTravel.imageURL,
-                }),
-            }
+          `${API_URL}/travel/${updatedTravel.travelID}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              title: toTitleCase(updatedTravel.title),
+              description: updatedTravel.description,
+              price: Number(updatedTravel.price),
+              country: toTitleCase(updatedTravel.country),
+              travelPeriod: updatedTravel.travelPeriod,
+              imageURL: updatedTravel.imageURL,
+              itinerary: updatedTravel.itinerary,
+            }),
+          },
         );
 
         const data = await response.json();
 
         if (!response.ok) {
-            alert(data.message || 'Unable to update travel.');
-            return;
+          alert(data.message || "Unable to update travel.");
+          return;
         }
 
-        dispatch(updateTravel({
+        dispatch(
+          updateTravel({
             ...updatedTravel,
             title: toTitleCase(updatedTravel.title),
             country: toTitleCase(updatedTravel.country),
             price: Number(updatedTravel.price),
-        }));
+          }),
+        );
 
         setEditingTravel(null);
+      } catch (error) {
+        console.error("Error updating travel:", error);
+        alert("Unable to complete the update request. Please try again.");
+      }
     };
 
     return (

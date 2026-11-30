@@ -26,4 +26,6 @@ router.get("/", travelListingController.getAllTravelListings);
 
 router.get("/search", travelListingController.searchTravelListings);
 
+router.get("/:travelID", travelListingController.getTravelListingById);
+
 module.exports = router;
