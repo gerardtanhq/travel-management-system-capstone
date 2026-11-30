@@ -174,16 +174,14 @@ module.exports.deleteTravelListing = (req, res) => {
             return res.status(500).json(error);
         }
 
-        const travelDeleteResult = results[1];
-
-        if (travelDeleteResult.affectedRows === 0) {
+        if (results.affectedRows === 0) {
             return res.status(404).json({
-                message: "Travel listing not found"
+                message: "Travel listing not found",
             });
         }
 
         res.status(200).json({
-            message: "Travel listing deleted successfully"
+            message: "Travel listing deleted successfully",
         });
     });
 };

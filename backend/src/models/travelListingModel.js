@@ -173,18 +173,20 @@ module.exports.updateById = (travelID, data, callback) => {
 };
 
 module.exports.deleteById = (travelID, callback) => {
-    const sqlStatement = `
-        DELETE FROM itinerary
-        WHERE travelID = ?;
+    pool.withTransaction(async (connection) => {
+        await connection.execute(
+            `DELETE FROM itinerary WHERE travelID = ?`,
+            [travelID]
+        );
 
-        DELETE FROM travelListing
-        WHERE travelID = ?;
-    `;
+        const [results] = await connection.execute(
+            `DELETE FROM travelListing WHERE travelID = ?`,
+            [travelID]
+        );
 
-    const values = [
-        travelID,
-        travelID
-    ];
-
-    pool.query(sqlStatement, values, callback);
+        return results;
+    }).then(
+        (results) => callback(null, results),
+        (error) => callback(error)
+    );
 };
