@@ -7,7 +7,8 @@ module.exports.createTravelListing = (req, res) => {
         price,
         country,
         travelPeriod,
-        imageURL
+        imageURL,
+        itinerary = []
     } = req.body;
 
     if (
@@ -23,13 +24,23 @@ module.exports.createTravelListing = (req, res) => {
         });
     }
 
+    if (
+        !Array.isArray(itinerary) ||
+        !itinerary.every((activity) => typeof activity === "string")
+    ) {
+        return res.status(400).json({
+            message: "Itinerary must be an array of activity descriptions"
+        });
+    }
+
     const data = {
         title,
         description,
         price,
         country,
         travelPeriod,
-        imageURL
+        imageURL,
+        itinerary
     };
 
     model.insertSingle(data, (error, results) => {
@@ -51,6 +62,24 @@ module.exports.getAllTravelListings = (req, res) => {
         }
 
         res.status(200).json(results);
+    });
+};
+
+module.exports.getTravelListingById = (req, res) => {
+    const travelID = req.params.travelID;
+
+    model.selectById(travelID, (error, results) => {
+        if (error) {
+            return res.status(500).json(error);
+        }
+
+        if (results.length === 0) {
+            return res.status(404).json({
+                message: "Travel listing not found"
+            });
+        }
+
+        res.status(200).json(results[0]);
     });
 };
 
@@ -81,7 +110,8 @@ module.exports.updateTravelListing = (req, res) => {
         price,
         country,
         travelPeriod,
-        imageURL
+        imageURL,
+        itinerary
     } = req.body;
 
     if (
@@ -97,13 +127,26 @@ module.exports.updateTravelListing = (req, res) => {
         });
     }
 
+    if (
+        itinerary !== undefined &&
+        (
+            !Array.isArray(itinerary) ||
+            !itinerary.every((activity) => typeof activity === "string")
+        )
+    ) {
+        return res.status(400).json({
+            message: "Itinerary must be an array of activity descriptions"
+        });
+    }
+
     const data = {
         title,
         description,
         price,
         country,
         travelPeriod,
-        imageURL
+        imageURL,
+        itinerary
     };
 
     model.updateById(travelID, data, (error, results) => {
@@ -131,16 +174,14 @@ module.exports.deleteTravelListing = (req, res) => {
             return res.status(500).json(error);
         }
 
-        const travelDeleteResult = results[1];
-
-        if (travelDeleteResult.affectedRows === 0) {
+        if (results.affectedRows === 0) {
             return res.status(404).json({
-                message: "Travel listing not found"
+                message: "Travel listing not found",
             });
         }
 
         res.status(200).json({
-            message: "Travel listing deleted successfully"
+            message: "Travel listing deleted successfully",
         });
     });
 };

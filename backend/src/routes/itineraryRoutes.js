@@ -15,4 +15,16 @@ router.get(
     itineraryController.getItinerariesByTravelID
 );
 
+router.put(
+    "/:itineraryID",
+    jwtMiddleware.verifyToken,
+    itineraryController.updateItinerary
+);
+
+router.delete(
+    "/:itineraryID",
+    jwtMiddleware.verifyToken,
+    itineraryController.deleteItinerary
+);
+
 module.exports = router;

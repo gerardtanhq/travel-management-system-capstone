@@ -1,116 +1,190 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { API_URL } from './config.js';
 import { getNames } from 'country-list';
 
 export default function EditTravelForm({ travel, onSave, onCancel }) {
-    const countries = getNames();
+  const countries = getNames();
 
-    const travelPeriodParts = travel.travelPeriod.split(' ');
+  const travelPeriodParts = travel.travelPeriod.split(" ");
 
-    const [title, setTitle] = useState(travel.title);
-    const [country, setCountry] = useState(travel.country);
-    const [price, setPrice] = useState(travel.price);
-    const [description, setDescription] = useState(travel.description);
-    const [days, setDays] = useState(travelPeriodParts[0]);
-    const [nights, setNights] = useState(travelPeriodParts[2]);
-    const [imageURL, setImageURL] = useState(travel.imageURL);
+  const [title, setTitle] = useState(travel.title);
+  const [country, setCountry] = useState(travel.country);
+  const [price, setPrice] = useState(travel.price);
+  const [description, setDescription] = useState(travel.description);
+  const [days, setDays] = useState(travelPeriodParts[0]);
+  const [nights, setNights] = useState(travelPeriodParts[2]);
+  const [imageURL, setImageURL] = useState(travel.imageURL);
+  const [itinerary, setItinerary] = useState([]);
+  const [itineraryLoading, setItineraryLoading] = useState(true);
+  const [itineraryError, setItineraryError] = useState("");
 
-    const handleSubmit = (event) => {
-        event.preventDefault();
+  useEffect(() => {
+    const loadItinerary = async () => {
+      try {
+        const response = await fetch(`${API_URL}/itinerary/${travel.travelID}`);
 
-        onSave({
-            travelID: travel.travelID,
-            title,
-            country,
-            price: Number(price),
-            description,
-            travelPeriod: `${days} Days ${nights} Nights`,
-            imageURL,
+        if (!response.ok) {
+          throw new Error("Unable to load itinerary");
+        }
+
+        const data = await response.json();
+
+        const activities = [];
+
+        data.forEach((item) => {
+          activities[item.day - 1] = item.activity;
         });
+
+        setItinerary(activities);
+      } catch (error) {
+        setItineraryError(error.message);
+      } finally {
+        setItineraryLoading(false);
+      }
     };
 
-    return (
-        <form onSubmit={handleSubmit}>
-            <h2>Edit Travel</h2>
+    loadItinerary();
+  }, [travel.travelID]);
 
-            <input
-                type="text"
-                placeholder="Travel title"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                required
-            />
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
-            <input
-                type="text"
-                list="edit-countries"
-                placeholder="Country"
-                value={country}
-                onChange={(event) => setCountry(event.target.value)}
-                required
-            />
+    onSave({
+      travelID: travel.travelID,
+      title,
+      country,
+      price: Number(price),
+      description,
+      travelPeriod: `${days} Days ${nights} Nights`,
+      imageURL,
+      itinerary: itinerary.slice(0, Number(days)),
+    });
+  };
 
-            <datalist id="edit-countries">
-                {countries.map((countryName) => (
-                    <option key={countryName} value={countryName} />
-                ))}
-            </datalist>
+  return (
+    <form className="edit-travel-form" onSubmit={handleSubmit}>
+      <h2>Edit Travel</h2>
 
-            <input
-                type="number"
-                placeholder="Price"
-                value={price}
-                onChange={(event) => setPrice(event.target.value)}
-                required
-            />
+      <div className="edit-field">
+        <label htmlFor="edit-title">Travel Title</label>
+        <input
+          id="edit-title"
+          type="text"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          required
+        />
+      </div>
 
-            <textarea
-                placeholder="Travel description"
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                required
-            />
+      <div className="edit-field">
+        <label htmlFor="edit-country">Country</label>
+        <input
+          id="edit-country"
+          type="text"
+          list="edit-countries"
+          value={country}
+          onChange={(event) => setCountry(event.target.value)}
+          required
+        />
+        <datalist id="edit-countries">
+          {countries.map((countryName) => (
+            <option key={countryName} value={countryName} />
+          ))}
+        </datalist>
+      </div>
 
-            <div className="travel-period-inputs">
-                <input
-                    type="number"
-                    placeholder="Days"
-                    min="1"
-                    value={days}
-                    onChange={(event) => setDays(event.target.value)}
-                    required
-                />
+      <div className="edit-field">
+        <label htmlFor="edit-price">Price</label>
+        <input
+          id="edit-price"
+          type="number"
+          value={price}
+          onChange={(event) => setPrice(event.target.value)}
+          required
+        />
+      </div>
 
-                <span> Days </span>
+      <div className="edit-field">
+        <label htmlFor="edit-description">Travel Description</label>
+        <textarea
+          id="edit-description"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          required
+        />
+      </div>
 
-                <input
-                    type="number"
-                    placeholder="Nights"
-                    min="0"
-                    value={nights}
-                    onChange={(event) => setNights(event.target.value)}
-                    required
-                />
+      <div className="travel-period-inputs">
+        <div className="edit-field">
+          <label htmlFor="edit-days">Days</label>
+          <input
+            id="edit-days"
+            type="number"
+            min="1"
+            value={days}
+            onChange={(event) => setDays(event.target.value)}
+            required
+          />
+        </div>
 
-                <span> Nights</span>
+        <div className="edit-field">
+          <label htmlFor="edit-nights">Nights</label>
+          <input
+            id="edit-nights"
+            type="number"
+            min="0"
+            value={nights}
+            onChange={(event) => setNights(event.target.value)}
+            required
+          />
+        </div>
+      </div>
+
+      <div className="edit-field">
+        <label htmlFor="edit-image-url">Image URL</label>
+        <input
+          id="edit-image-url"
+          type="text"
+          value={imageURL}
+          onChange={(event) => setImageURL(event.target.value)}
+          required
+        />
+      </div>
+
+      <div className="edit-itinerary">
+        <h3>Travel Itinerary (Optional)</h3>
+
+        {itineraryLoading ? (
+          <p>Loading itinerary...</p>
+        ) : itineraryError ? (
+          <p>{itineraryError}</p>
+        ) : (
+          Array.from({ length: Number(days) }, (_, index) => (
+            <div key={index}>
+              <label htmlFor={`edit-day-${index + 1}`}>Day {index + 1}</label>
+
+              <textarea
+                id={`edit-day-${index + 1}`}
+                placeholder={`Enter activities for Day ${index + 1}`}
+                value={itinerary[index] || ""}
+                onChange={(event) => {
+                  const updated = [...itinerary];
+                  updated[index] = event.target.value;
+                  setItinerary(updated);
+                }}
+              />
             </div>
+          ))
+        )}
+      </div>
 
-            <input
-                type="text"
-                placeholder="Image URL"
-                value={imageURL}
-                onChange={(event) => setImageURL(event.target.value)}
-                required
-            />
+      <div className="edit-form-actions">
+        <button className="cancel-button" type="button" onClick={onCancel}>
+          Cancel
+        </button>
 
-            <div className="edit-form-actions">
-                <button className="cancel-button" type="button" onClick={onCancel}>
-                    Cancel
-                </button>
-
-                <button type="submit">
-                    Save Changes
-                </button>
-            </div>
-        </form>
-    );
+        <button type="submit">Save Changes</button>
+      </div>
+    </form>
+  );
 }

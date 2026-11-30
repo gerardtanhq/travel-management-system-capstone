@@ -283,6 +283,7 @@ button:disabled {
     gap: 12px;
 }
 
+
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -291,14 +292,18 @@ button:disabled {
     height: 100%;
     background-color: rgba(0, 0, 0, 0.5);
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     z-index: 1000;
 }
+
 
 .modal-content {
     width: 90%;
     max-width: 850px;
+    margin: 20px 0;
 }
 
 .delete-modal {
@@ -328,7 +333,71 @@ button:disabled {
 
 .edit-form-actions {
     display: flex;
+    justify-content: center;
     gap: 10px;
+}
+
+.edit-travel-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.edit-travel-form > h2 {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding-right: 0;
+    margin-bottom: 10px;
+}
+
+.edit-travel-form .edit-field {
+    min-width: 0;
+    align-items: stretch;
+}
+
+.edit-travel-form .edit-field label {
+    text-align: left;
+}
+
+.edit-travel-form > .edit-field input,
+.edit-travel-form > .edit-field textarea {
+    width: 100%;
+}
+
+.edit-travel-form > .edit-field textarea {
+    min-height: 90px;
+}
+
+.edit-travel-form > .travel-period-inputs {
+    display: flex;
+    gap: 16px;
+}
+
+.edit-travel-form > .travel-period-inputs .edit-field {
+    width: 90px;
+}
+
+.edit-travel-form > .edit-itinerary,
+.edit-travel-form > .edit-form-actions {
+    grid-column: 1 / -1;
+}
+
+.edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.edit-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #17213b;
+}
+
+.edit-field input,
+.edit-field textarea {
+    width: 100%;
 }
 
 .details-button {
@@ -465,6 +534,97 @@ button:disabled {
     box-shadow: 0 8px 16px rgba(37, 99, 235, 0.35);
 }
 
+/* Add Travel Form Layout */
+
+.add-travel-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    justify-content: stretch;
+}
+
+.add-travel-form > h2,
+.add-travel-form > .travel-period-inputs,
+.add-travel-form > button,
+.add-travel-form > div:not(.travel-period-inputs) {
+    grid-column: 1 / -1;
+}
+
+.add-travel-form > input,
+.add-travel-form > textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.add-travel-form > textarea {
+    min-height: 90px;
+}
+
+.add-travel-form > div:not(.travel-period-inputs) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid #93b9ff;
+    padding-top: 16px;
+}
+
+.add-travel-form > div:not(.travel-period-inputs) h3 {
+    margin: 0;
+}
+
+.add-travel-form > div:not(.travel-period-inputs) > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.add-travel-form > div:not(.travel-period-inputs) textarea {
+    width: 100%;
+    min-height: 75px;
+    box-sizing: border-box;
+}
+
+.add-travel-form > button {
+    justify-self: end;
+}
+
+.add-travel-form > .travel-period-inputs {
+    grid-column: 1;
+    grid-row: 4;
+}
+
+.add-travel-form > input[placeholder="Image URL"] {
+    grid-column: 1;
+    grid-row: 5;
+}
+
+.add-travel-form > textarea[placeholder="Travel description"] {
+    grid-column: 2;
+    grid-row: 3 / 5;
+}
+
+/* Edit Travel Itinerary */
+
+.edit-itinerary {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.edit-itinerary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.edit-itinerary textarea {
+    width: 100%;
+    min-height: 75px;
+    box-sizing: border-box;
+}
+
 /* Responsive Layout */
 
 @media (max-width: 750px) {
@@ -493,4 +653,13 @@ button:disabled {
     .entity-main {
         gap: 15px;
     }
+
+    .add-travel-form {
+        grid-template-columns: 1fr;
+    }
+
+    .edit-travel-form {
+        grid-template-columns: 1fr;
+    }
 }
+
