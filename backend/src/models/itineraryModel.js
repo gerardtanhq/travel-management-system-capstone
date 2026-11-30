@@ -28,3 +28,30 @@ module.exports.selectByTravelID = (travelID, callback) => {
 
     pool.query(sqlStatement, values, callback);
 };
+
+
+module.exports.updateById = (data, callback) => {
+    const sqlStatement = `
+        UPDATE itinerary
+        SET day = ?, activity = ?
+        WHERE itineraryID = ?;
+    `;
+
+    const values = [
+        data.day,
+        data.activity,
+        data.itineraryID
+    ];
+
+    pool.query(sqlStatement, values, callback);
+};
+
+
+module.exports.deleteById = (itineraryID, callback) => {
+    const sqlStatement = `
+        DELETE FROM itinerary
+        WHERE itineraryID = ?;
+    `;
+
+    pool.query(sqlStatement, [itineraryID], callback);
+};
