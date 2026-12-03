@@ -321,6 +321,21 @@ button:disabled {
     gap: 15px;
 }
 
+.bulk-delete-list {
+    max-height: 250px;
+    overflow-y: auto;
+    text-align: left;
+    background-color: white;
+    border: 1px solid #93b9ff;
+    border-radius: 10px;
+    padding: 12px 12px 12px 32px;
+}
+
+.bulk-delete-list li {
+    padding: 6px 0;
+    overflow-wrap: anywhere;
+}
+
 .edit-button {
     background: linear-gradient(135deg, #60a5fa, #2563eb);
     box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
@@ -498,7 +513,8 @@ button:disabled {
 }
 
 .content-layout > div:first-child {
-    width: 220px;
+    width: 300px;
+    flex-shrink: 0;
     background-color: #eaf3ff;
     padding: 22px;
     border: 2px solid #93b9ff;
@@ -520,8 +536,38 @@ button:disabled {
     margin-bottom: 16px;
 }
 
+.filter-options > p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
 .filter-options button {
     margin-top: 10px;
+}
+
+.search-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    margin: 0 0 16px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+
+.search-form h2 {
+    padding-right: 0;
+}
+
+.search-form input {
+    width: 100%;
+}
+
+.search-form button {
+    margin-top: 0;
 }
 
 .cancel-button {

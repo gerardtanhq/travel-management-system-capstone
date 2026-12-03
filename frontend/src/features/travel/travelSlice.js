@@ -7,7 +7,7 @@ const initialState = {
 };
 
 const travelSlice = createSlice({
-    name: 'travel',
+    name: "travel",
     initialState,
     reducers: {
         addTravel: (state, action) => {
@@ -16,15 +16,17 @@ const travelSlice = createSlice({
 
         deleteTravel: (state, action) => {
             state.entities = state.entities.filter(
-                (travel) => travel.travelID !== action.payload
+                (travel) => travel.travelID !== action.payload,
             );
             state.selectedEntities = state.selectedEntities.filter(
-                (travelID) => travelID !== action.payload
+                (travelID) => travelID !== action.payload,
             );
         },
 
         deleteSelectedTravels: (state) => {
-            state.entities = state.entities.filter((travel) => !state.selectedEntities.includes(travel.travelID));
+            state.entities = state.entities.filter(
+                (travel) => !state.selectedEntities.includes(travel.travelID),
+            );
             state.selectedEntities = [];
         },
 
@@ -33,18 +35,24 @@ const travelSlice = createSlice({
 
             if (state.selectedCountries.includes(country)) {
                 state.selectedCountries = state.selectedCountries.filter(
-                    (selectedCountry) => selectedCountry !== country
+                    (selectedCountry) => selectedCountry !== country,
                 );
             } else {
                 state.selectedCountries.push(country);
             }
         },
 
+        clearSelectedEntities: (state) => {
+            state.selectedEntities = [];
+        },
+
         toggleSelectedEntity: (state, action) => {
             const travelID = action.payload;
 
             if (state.selectedEntities.includes(travelID)) {
-                state.selectedEntities = state.selectedEntities.filter((selectedTravelID) => selectedTravelID !== travelID);
+                state.selectedEntities = state.selectedEntities.filter(
+                    (selectedTravelID) => selectedTravelID !== travelID,
+                );
             } else {
                 state.selectedEntities.push(travelID);
             }
@@ -52,7 +60,7 @@ const travelSlice = createSlice({
 
         updateTravel: (state, action) => {
             const index = state.entities.findIndex(
-                (travel) => travel.travelID === action.payload.travelID
+                (travel) => travel.travelID === action.payload.travelID,
             );
 
             if (index !== -1) {
@@ -66,6 +74,6 @@ const travelSlice = createSlice({
     },
 });
 
-export const { addTravel, setTravels, deleteTravel, updateTravel, deleteSelectedTravels, toggleCountry, toggleSelectedEntity } = travelSlice.actions;
+export const { addTravel, setTravels, deleteTravel, updateTravel, deleteSelectedTravels, toggleCountry, toggleSelectedEntity, clearSelectedEntities } = travelSlice.actions;
 
 export default travelSlice.reducer;
