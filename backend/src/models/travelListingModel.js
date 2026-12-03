@@ -124,11 +124,14 @@ module.exports.selectByDescription = (description, callback) => {
     const sqlStatement = `
         SELECT *
         FROM travelListing
-        WHERE description LIKE ?
+        WHERE title LIKE ?
+            OR country LIKE ?
+            OR description LIKE ?
         ORDER BY price ASC;
     `;
 
-    const values = [`%${description}%`];
+    const searchTerm = `%${description}%`;
+    const values = [searchTerm, searchTerm, searchTerm];
 
     pool.query(sqlStatement, values, callback);
 };
