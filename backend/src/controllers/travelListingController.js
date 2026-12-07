@@ -1,6 +1,6 @@
 const model = require("../models/travelListingModel");
 
-module.exports.createTravelListing = (req, res) => {
+module.exports.createTravelListing = (req, res, next) => {
     const {
         title,
         description,
@@ -45,7 +45,7 @@ module.exports.createTravelListing = (req, res) => {
 
     model.insertSingle(data, (error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         res.status(201).json({
@@ -55,22 +55,22 @@ module.exports.createTravelListing = (req, res) => {
     });
 };
 
-module.exports.getAllTravelListings = (req, res) => {
+module.exports.getAllTravelListings = (req, res, next) => {
     model.selectAll((error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         res.status(200).json(results);
     });
 };
 
-module.exports.getTravelListingById = (req, res) => {
+module.exports.getTravelListingById = (req, res, next) => {
     const travelID = req.params.travelID;
 
     model.selectById(travelID, (error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         if (results.length === 0) {
@@ -83,7 +83,7 @@ module.exports.getTravelListingById = (req, res) => {
     });
 };
 
-module.exports.searchTravelListings = (req, res) => {
+module.exports.searchTravelListings = (req, res, next) => {
     const description = req.query.description;
 
     if (!description) {
@@ -94,14 +94,14 @@ module.exports.searchTravelListings = (req, res) => {
 
     model.selectByDescription(description, (error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         res.status(200).json(results);
     });
 };
 
-module.exports.updateTravelListing = (req, res) => {
+module.exports.updateTravelListing = (req, res, next) => {
     const travelID = req.params.travelID;
 
     const {
@@ -151,7 +151,7 @@ module.exports.updateTravelListing = (req, res) => {
 
     model.updateById(travelID, data, (error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         if (results.affectedRows === 0) {
@@ -166,12 +166,12 @@ module.exports.updateTravelListing = (req, res) => {
     });
 };
 
-module.exports.deleteTravelListing = (req, res) => {
+module.exports.deleteTravelListing = (req, res, next) => {
     const travelID = req.params.travelID;
 
     model.deleteById(travelID, (error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         if (results.affectedRows === 0) {

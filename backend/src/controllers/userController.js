@@ -11,7 +11,7 @@ module.exports.login = (req, res, next) => {
 
     model.selectByEmail(email, (error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         if (results.length === 0) {

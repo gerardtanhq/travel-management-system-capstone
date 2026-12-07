@@ -9,7 +9,7 @@ module.exports.comparePassword = (req, res, next) => {
         hashedPassword,
         (error, isMatch) => {
             if (error) {
-                return res.status(500).json(error);
+                return next(error);
             }
 
             if (!isMatch) {

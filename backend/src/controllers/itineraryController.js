@@ -1,6 +1,6 @@
 const model = require("../models/itineraryModel");
 
-module.exports.createItinerary = (req, res) => {
+module.exports.createItinerary = (req, res, next) => {
     const { day, activity, travelID } = req.body;
 
     if (
@@ -21,7 +21,7 @@ module.exports.createItinerary = (req, res) => {
 
     model.insertSingle(data, (error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         res.status(201).json({
@@ -31,12 +31,12 @@ module.exports.createItinerary = (req, res) => {
     });
 };
 
-module.exports.getItinerariesByTravelID = (req, res) => {
+module.exports.getItinerariesByTravelID = (req, res, next) => {
     const travelID = req.params.travelID;
 
     model.selectByTravelID(travelID, (error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         res.status(200).json(results);
@@ -44,7 +44,7 @@ module.exports.getItinerariesByTravelID = (req, res) => {
 };
 
 
-module.exports.updateItinerary = (req, res) => {
+module.exports.updateItinerary = (req, res, next) => {
     const itineraryID = req.params.itineraryID;
     const { day, activity } = req.body;
 
@@ -62,7 +62,7 @@ module.exports.updateItinerary = (req, res) => {
 
     model.updateById(data, (error, results) => {
         if (error) {
-            return res.status(500).json(error);
+            return next(error);
         }
 
         if (results.affectedRows === 0) {
@@ -78,14 +78,12 @@ module.exports.updateItinerary = (req, res) => {
 };
 
 
-module.exports.deleteItinerary = (req, res) => {
+module.exports.deleteItinerary = (req, res, next) => {
     const itineraryID = req.params.itineraryID;
 
     model.deleteById(itineraryID, (error, results) => {
         if (error) {
-            return res.status(500).json({
-                message: "Unable to delete itinerary"
-            });
+            return next(error);
         }
 
         if (results.affectedRows === 0) {
