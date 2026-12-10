@@ -164,6 +164,7 @@ form {
 
 input[type="text"],
 input[type="number"],
+input[type="url"],
 textarea {
     width: 180px;
     height: 42px;
@@ -463,6 +464,16 @@ button:disabled {
     margin: 0 auto 36px;
 }
 
+.travel-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f1f5f9;
+    color: #64748b;
+    font-size: 14px;
+    text-align: center;
+}
+
 .travel-details-card p {
     display: flex;
     align-items: flex-start;
@@ -640,7 +651,7 @@ button:disabled {
     grid-row: 4;
 }
 
-.add-travel-form > input[placeholder="Image URL"] {
+.add-travel-form > input[type="url"] {
     grid-column: 1;
     grid-row: 5;
 }
@@ -688,6 +699,7 @@ button:disabled {
 
     input[type="text"],
     input[type="number"],
+    input[type="url"],
     textarea {
         width: 100%;
     }

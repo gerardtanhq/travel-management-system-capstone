@@ -14,6 +14,7 @@ export default function FilterEntitiesForm({ countries, selectedCountries, onDel
                 <input
                     type="text"
                     placeholder="Search travel listings..."
+                    maxLength={255}
                     aria-label="Search by title, country or description"
                     value={searchQuery}
                     onChange={(event) =>

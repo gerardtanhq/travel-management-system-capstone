@@ -1,13 +1,20 @@
-import { useDispatch, useSelector } from 'react-redux';
-import { useState, useEffect } from 'react';
-import EntitiesList from '../EntitiesList.js';
-import AddEntityForm from '../AddEntityForm.js';
-import FilterEntitiesForm from '../FilterEntitiesForm.js';
-import { addTravel, setTravels, updateTravel, deleteTravel, toggleSelectedEntity, clearSelectedEntities } from '../features/travel/travelSlice.js';
-import Navbar from '../Navbar.js';
-import LoginForm from '../LoginForm';
-import { API_URL } from '../config.js';
-import EditTravelForm from '../EditTravelForm.js';
+import { useDispatch, useSelector } from "react-redux";
+import { useState, useEffect } from "react";
+import EntitiesList from "../EntitiesList.js";
+import AddEntityForm from "../AddEntityForm.js";
+import FilterEntitiesForm from "../FilterEntitiesForm.js";
+import {
+    addTravel,
+    setTravels,
+    updateTravel,
+    deleteTravel,
+    toggleSelectedEntity,
+    clearSelectedEntities,
+} from "../features/travel/travelSlice.js";
+import Navbar from "../Navbar.js";
+import LoginForm from "../LoginForm";
+import { API_URL } from "../config.js";
+import EditTravelForm from "../EditTravelForm.js";
 
 export default function HomePage() {
     const dispatch = useDispatch();
@@ -62,11 +69,13 @@ export default function HomePage() {
                     { signal: controller.signal },
                 );
 
-                if (!response.ok) {
-                    throw new Error("Unable to search travel listings.");
-                }
-
                 const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Unable to search travel listings.",
+                    );
+                }
 
                 if (!controller.signal.aborted) {
                     setSearchResults(data);
@@ -74,7 +83,10 @@ export default function HomePage() {
             } catch (error) {
                 if (!controller.signal.aborted) {
                     setSearchError(
-                        "Unable to search travel listings. Please try again.",
+                        error instanceof TypeError ||
+                            error instanceof SyntaxError
+                            ? "Unable to search travel listings. Please try again."
+                            : error.message,
                     );
                 }
             } finally {

@@ -1,6 +1,14 @@
+const AppError = require("../utils/AppError");
+
 module.exports.handleError = (error, req, res, next) => {
     if (res.headersSent) {
         return next(error);
+    }
+
+    if (error instanceof AppError) {
+        return res.status(error.statusCode).json({
+            message: error.message,
+        });
     }
 
     if (error.type === "entity.parse.failed") {

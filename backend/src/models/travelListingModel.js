@@ -1,5 +1,5 @@
 const pool = require("../services/db");
-
+const AppError = require("../utils/AppError");
 
 const insertItineraryRows = async (connection, travelID, itinerary) => {
     const rows = itinerary
@@ -10,11 +10,10 @@ const insertItineraryRows = async (connection, travelID, itinerary) => {
         await connection.query(
             `INSERT INTO itinerary (day, activity, travelID)
              VALUES ?`,
-            [rows]
+            [rows],
         );
     }
 };
-
 
 const syncItineraryRows = async (connection, travelID, itinerary) => {
     const [existingRows] = await connection.execute(
@@ -22,12 +21,10 @@ const syncItineraryRows = async (connection, travelID, itinerary) => {
          FROM itinerary
          WHERE travelID = ?
          FOR UPDATE`,
-        [travelID]
+        [travelID],
     );
 
-    const remainingByDay = new Map(
-        existingRows.map((row) => [row.day, row])
-    );
+    const remainingByDay = new Map(existingRows.map((row) => [row.day, row]));
 
     const newActivities = itinerary.map((activity, index) => {
         const day = index + 1;
@@ -51,7 +48,7 @@ const syncItineraryRows = async (connection, travelID, itinerary) => {
                 `UPDATE itinerary
                  SET activity = ?
                  WHERE itineraryID = ?`,
-                [activity, existing.itineraryID]
+                [activity, existing.itineraryID],
             );
         }
 
@@ -59,18 +56,16 @@ const syncItineraryRows = async (connection, travelID, itinerary) => {
     }
 
     if (remainingByDay.size > 0) {
-        const ids = [...remainingByDay.values()]
-            .map((row) => row.itineraryID);
+        const ids = [...remainingByDay.values()].map((row) => row.itineraryID);
 
         await connection.query(
             `DELETE FROM itinerary WHERE itineraryID IN (?)`,
-            [ids]
+            [ids],
         );
     }
 
     await insertItineraryRows(connection, travelID, newActivities);
 };
-
 
 module.exports.insertSingle = (data, callback) => {
     pool.withTransaction(async (connection) => {
@@ -84,20 +79,20 @@ module.exports.insertSingle = (data, callback) => {
                 data.price,
                 data.country,
                 data.travelPeriod,
-                data.imageURL
-            ]
+                data.imageURL,
+            ],
         );
 
         await insertItineraryRows(
             connection,
             results.insertId,
-            data.itinerary || []
+            data.itinerary || [],
         );
 
         return results;
     }).then(
         (results) => callback(null, results),
-        (error) => callback(error)
+        (error) => callback(error),
     );
 };
 
@@ -136,7 +131,6 @@ module.exports.selectByDescription = (description, callback) => {
     pool.query(sqlStatement, values, callback);
 };
 
-
 module.exports.updateById = (travelID, data, callback) => {
     pool.withTransaction(async (connection) => {
         const [results] = await connection.execute(
@@ -156,40 +150,64 @@ module.exports.updateById = (travelID, data, callback) => {
                 data.country,
                 data.travelPeriod,
                 data.imageURL,
-                travelID
-            ]
+                travelID,
+            ],
         );
 
         if (results.affectedRows > 0 && data.itinerary !== undefined) {
-            await syncItineraryRows(
-                connection,
-                travelID,
-                data.itinerary
+            await syncItineraryRows(connection, travelID, data.itinerary);
+        } else if (results.affectedRows > 0) {
+            const totalDays = Number(data.travelPeriod.split(" ")[0]);
+
+            const [rows] = await connection.execute(
+                `SELECT itineraryID
+                FROM itinerary
+                WHERE travelID = ? AND day > ?
+                LIMIT 1
+                FOR UPDATE`,
+                [travelID, totalDays],
             );
+
+            if (rows.length > 0) {
+                throw new AppError(
+                    "Travel duration cannot be reduced below existing itinerary days without updating the itinerary",
+                    400,
+                );
+            }
         }
 
         return results;
     }).then(
         (results) => callback(null, results),
-        (error) => callback(error)
+        (error) => callback(error),
     );
 };
 
 module.exports.deleteById = (travelID, callback) => {
     pool.withTransaction(async (connection) => {
-        await connection.execute(
-            `DELETE FROM itinerary WHERE travelID = ?`,
-            [travelID]
+        const [rows] = await connection.execute(
+            `SELECT travelID
+             FROM travelListing
+             WHERE travelID = ?
+             FOR UPDATE`,
+            [travelID],
         );
+
+        if (rows.length === 0) {
+            return { affectedRows: 0 };
+        }
+        await connection.execute(`DELETE FROM itinerary WHERE travelID = ?`, [
+            travelID,
+        ]);
 
         const [results] = await connection.execute(
             `DELETE FROM travelListing WHERE travelID = ?`,
-            [travelID]
+            [travelID],
         );
 
         return results;
     }).then(
         (results) => callback(null, results),
-        (error) => callback(error)
+        (error) => callback(error),
     );
 };
