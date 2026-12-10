@@ -1,47 +1,13 @@
 const model = require("../models/travelListingModel");
+const { validateTravelListing } = require("../utils/travelValidation");
+const { isValidId } = require("../utils/idValidation");
 
 module.exports.createTravelListing = (req, res, next) => {
-    const {
-        title,
-        description,
-        price,
-        country,
-        travelPeriod,
-        imageURL,
-        itinerary = []
-    } = req.body;
+    const { data, error } = validateTravelListing(req.body);
 
-    if (
-        !title ||
-        !description ||
-        price === undefined ||
-        !country ||
-        !travelPeriod ||
-        !imageURL
-    ) {
-        return res.status(400).json({
-            message: "All travel listing fields are required"
-        });
+    if (error) {
+        return res.status(400).json({ message: error });
     }
-
-    if (
-        !Array.isArray(itinerary) ||
-        !itinerary.every((activity) => typeof activity === "string")
-    ) {
-        return res.status(400).json({
-            message: "Itinerary must be an array of activity descriptions"
-        });
-    }
-
-    const data = {
-        title,
-        description,
-        price,
-        country,
-        travelPeriod,
-        imageURL,
-        itinerary
-    };
 
     model.insertSingle(data, (error, results) => {
         if (error) {
@@ -50,7 +16,7 @@ module.exports.createTravelListing = (req, res, next) => {
 
         res.status(201).json({
             message: "Travel listing created successfully",
-            travelID: results.insertId
+            travelID: results.insertId,
         });
     });
 };
@@ -68,6 +34,12 @@ module.exports.getAllTravelListings = (req, res, next) => {
 module.exports.getTravelListingById = (req, res, next) => {
     const travelID = req.params.travelID;
 
+    if (!isValidId(travelID)) {
+        return res.status(400).json({
+            message: "Invalid travel ID",
+        });
+    }
+
     model.selectById(travelID, (error, results) => {
         if (error) {
             return next(error);
@@ -75,7 +47,7 @@ module.exports.getTravelListingById = (req, res, next) => {
 
         if (results.length === 0) {
             return res.status(404).json({
-                message: "Travel listing not found"
+                message: "Travel listing not found",
             });
         }
 
@@ -86,13 +58,19 @@ module.exports.getTravelListingById = (req, res, next) => {
 module.exports.searchTravelListings = (req, res, next) => {
     const description = req.query.description;
 
-    if (!description) {
+    if (typeof description !== "string" || !description.trim()) {
         return res.status(400).json({
-            message: "Description search text is required"
+            message: "A search keyword is required",
         });
     }
 
-    model.selectByDescription(description, (error, results) => {
+    if (description.trim().length > 255) {
+        return res.status(400).json({
+            message: "Search keyword must not exceed 255 characters",
+        });
+    }
+
+    model.selectByDescription(description.trim(), (error, results) => {
         if (error) {
             return next(error);
         }
@@ -104,50 +82,17 @@ module.exports.searchTravelListings = (req, res, next) => {
 module.exports.updateTravelListing = (req, res, next) => {
     const travelID = req.params.travelID;
 
-    const {
-        title,
-        description,
-        price,
-        country,
-        travelPeriod,
-        imageURL,
-        itinerary
-    } = req.body;
-
-    if (
-        !title ||
-        !description ||
-        price === undefined ||
-        !country ||
-        !travelPeriod ||
-        !imageURL
-    ) {
+    if (!isValidId(travelID)) {
         return res.status(400).json({
-            message: "All travel listing fields are required"
+            message: "Invalid travel ID",
         });
     }
 
-    if (
-        itinerary !== undefined &&
-        (
-            !Array.isArray(itinerary) ||
-            !itinerary.every((activity) => typeof activity === "string")
-        )
-    ) {
-        return res.status(400).json({
-            message: "Itinerary must be an array of activity descriptions"
-        });
-    }
+    const { data, error } = validateTravelListing(req.body);
 
-    const data = {
-        title,
-        description,
-        price,
-        country,
-        travelPeriod,
-        imageURL,
-        itinerary
-    };
+    if (error) {
+        return res.status(400).json({ message: error });
+    }
 
     model.updateById(travelID, data, (error, results) => {
         if (error) {
@@ -156,18 +101,24 @@ module.exports.updateTravelListing = (req, res, next) => {
 
         if (results.affectedRows === 0) {
             return res.status(404).json({
-                message: "Travel listing not found"
+                message: "Travel listing not found",
             });
         }
 
         res.status(200).json({
-            message: "Travel listing updated successfully"
+            message: "Travel listing updated successfully",
         });
     });
 };
 
 module.exports.deleteTravelListing = (req, res, next) => {
     const travelID = req.params.travelID;
+
+    if (!isValidId(travelID)) {
+        return res.status(400).json({
+            message: "Invalid travel ID",
+        });
+    }
 
     model.deleteById(travelID, (error, results) => {
         if (error) {

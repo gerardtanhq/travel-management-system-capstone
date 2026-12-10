@@ -3,13 +3,24 @@ const model = require("../models/userModel");
 module.exports.login = (req, res, next) => {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (
+        typeof email !== "string" ||
+        !email.trim() ||
+        typeof password !== "string" ||
+        !password
+    ) {
         return res.status(400).json({
-            message: "Email and password are required"
+            message: "Email and password are required",
         });
     }
 
-    model.selectByEmail(email, (error, results) => {
+    if (email.trim().length > 255) {
+        return res.status(400).json({
+            message: "Email must not exceed 255 characters",
+        });
+    }
+
+    model.selectByEmail(email.trim(), (error, results) => {
         if (error) {
             return next(error);
         }

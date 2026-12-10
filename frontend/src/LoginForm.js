@@ -15,37 +15,42 @@ export default function LoginForm() {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        setMessage("");
 
-        const response = await fetch(
-            `${API_URL}/user/login`,
-            {
-                method: 'POST',
+        try {
+            const response = await fetch(`${API_URL}/user/login`, {
+                method: "POST",
                 headers: {
-                    'Content-Type': 'application/json',
+                    "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    email,
+                    email: email.trim(),
                     password,
                 }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setMessage(data.message || "Unable to log in.");
+                return;
             }
-        );
 
-        const data = await response.json();
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("adminName", data.name);
 
-        if (!response.ok) {
-            setMessage(data.message);
-            return;
+            dispatch(
+                login({
+                    token: data.token,
+                    adminName: data.name,
+                }),
+            );
+
+            setPassword("");
+            setMessage(`Welcome, ${data.name}.`);
+        } catch (error) {
+            setMessage("Unable to complete login. Please try again.");
         }
-
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('adminName', data.name);
-
-        dispatch(login({
-            token: data.token,
-            adminName: data.name,
-        }));
-
-        setMessage(`Welcome, ${data.name}.`);
     };
 
     const handleLogout = () => {
@@ -86,24 +91,21 @@ export default function LoginForm() {
             <input
                 type="email"
                 placeholder="Email"
+                maxLength={255}
+                required
                 value={email}
-                onChange={(event) =>
-                    setEmail(event.target.value)
-                }
+                onChange={(event) => setEmail(event.target.value)}
             />
 
             <input
                 type="password"
                 placeholder="Password"
+                required
                 value={password}
-                onChange={(event) =>
-                    setPassword(event.target.value)
-                }
+                onChange={(event) => setPassword(event.target.value)}
             />
 
-            <button type="submit">
-                Login
-            </button>
+            <button type="submit">Login</button>
 
             {message && <p>{message}</p>}
         </form>
