@@ -7,6 +7,7 @@ module.exports.generateToken = (req, res, next) => {
     };
 
     const options = {
+        algorithm: "HS256",
         expiresIn: process.env.JWT_EXPIRES_IN
     };
 
@@ -32,7 +33,7 @@ module.exports.verifyToken = (req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-    jwt.verify(token, process.env.JWT_SECRET, (error, decodedToken) => {
+    jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] }, (error, decodedToken) => {
         if (error) {
             return res.status(401).json({
                 message: "Invalid or expired token"
