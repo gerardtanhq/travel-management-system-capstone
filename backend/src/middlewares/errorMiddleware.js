@@ -11,6 +11,12 @@ module.exports.handleError = (error, req, res, next) => {
         });
     }
 
+    if (error.code === "ER_DUP_ENTRY") {
+        return res.status(409).json({
+            message: "A record with these details already exists",
+        });
+    }
+
     if (error.type === "entity.parse.failed") {
         return res.status(400).json({
             message: "Invalid JSON request body"

@@ -25,5 +25,6 @@ CREATE TABLE itinerary (
     day INT NOT NULL,
     activity TEXT NOT NULL,
     travelID INT NOT NULL,
+    CONSTRAINT uq_itinerary_travel_day UNIQUE (travelID, day),
     FOREIGN KEY (travelID) REFERENCES travelListing(travelID)
 );
