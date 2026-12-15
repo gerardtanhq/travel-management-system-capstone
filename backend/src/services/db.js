@@ -1,6 +1,7 @@
 require('dotenv').config(); //read .env file and set environment variables
 
 const mysql = require('mysql2');
+const fs = require("node:fs");
 
 const setting = {
     connectionLimit : 10, //set limit to 10 connection
@@ -11,6 +12,17 @@ const setting = {
     database : process.env.DB_DATABASE, //get database from environment variable
     multipleStatements: false, //disallow multiple sql statements
     dateStrings: true //return date as string instead of Date object
+}
+
+if (process.env.DB_SERVER_PUBLIC_KEY_PATH) {
+    setting.authPlugins = {
+        caching_sha2_password: mysql.authPlugins.caching_sha2_password({
+            serverPublicKey: fs.readFileSync(
+                process.env.DB_SERVER_PUBLIC_KEY_PATH,
+                "utf8"
+            ),
+        }),
+    };
 }
 
 const pool = mysql.createPool(setting);

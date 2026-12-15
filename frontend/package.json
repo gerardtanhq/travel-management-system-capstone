@@ -1,8 +1,8 @@
 {
     "type": "module",
     "scripts": {
-        "start": "esbuild ./src/index.js --loader:.js=jsx --loader:.jpg=file --loader:.jpeg=file --loader:.png=file --public-path=/dist --outdir=dist --jsx=automatic --bundle --watch --servedir=. --serve=3001 --serve-fallback=index.html",
-        "build": "esbuild ./src/index.js --loader:.js=jsx --loader:.jpg=file --loader:.jpeg=file --loader:.png=file --public-path=/dist --outdir=dist --jsx=automatic --bundle",
+        "start": "node build.js --dev",
+        "build": "node build.js",
         "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest"
     },
     "devDependencies": {
