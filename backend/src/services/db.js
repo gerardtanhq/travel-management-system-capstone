@@ -14,13 +14,19 @@ const setting = {
     dateStrings: true //return date as string instead of Date object
 }
 
-if (process.env.DB_SERVER_PUBLIC_KEY_PATH) {
+let serverPublicKey = process.env.DB_SERVER_PUBLIC_KEY;
+
+if (!serverPublicKey && process.env.DB_SERVER_PUBLIC_KEY_PATH) {
+    serverPublicKey = fs.readFileSync(
+        process.env.DB_SERVER_PUBLIC_KEY_PATH,
+        "utf8"
+    );
+}
+
+if (serverPublicKey) {
     setting.authPlugins = {
         caching_sha2_password: mysql.authPlugins.caching_sha2_password({
-            serverPublicKey: fs.readFileSync(
-                process.env.DB_SERVER_PUBLIC_KEY_PATH,
-                "utf8"
-            ),
+            serverPublicKey,
         }),
     };
 }
